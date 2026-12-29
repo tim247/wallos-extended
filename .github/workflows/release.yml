@@ -34,15 +34,24 @@ jobs:
             type=ref,event=tag
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/') }}
             type=sha,enable=${{ !startsWith(github.ref, 'refs/tags/') }}
-      - uses: docker/build-push-action@v7
+      # Always from the current base image and without a layer cache: otherwise an unchanged
+      # Dockerfile reuses old layers and the release misses PHP and Alpine security updates.
+      - id: build
+        uses: docker/build-push-action@v7
         with:
           context: .
+          pull: true
+          no-cache: true
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+      - name: PHP version in the image
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/wallos-extended@${{ steps.build.outputs.digest }}
+        run: |
+          version="$(docker run --rm "$IMAGE" php -r 'echo PHP_VERSION;')"
+          echo "PHP ${version} in ${IMAGE}" | tee -a "$GITHUB_STEP_SUMMARY"
 
   lxc:
     if: startsWith(github.ref, 'refs/tags/')
