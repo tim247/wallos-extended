@@ -5,6 +5,13 @@ require_once 'run_migrations.php';
 ob_end_clean();
 require_once 'checkuser.php';
 require_once 'checksession.php';
+require_once __DIR__ . '/app_sign_in.php';
+// Every kind of sign-in lands on a page; one the app is waiting for goes on from here.
+if (wallos_app_sign_in_pending()) {
+  $db->close();
+  header('Location: app_login.php');
+  exit();
+}
 require_once 'checkredirect.php';
 require_once 'currency_formatter.php';
 

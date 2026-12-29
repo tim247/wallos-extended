@@ -370,3 +370,33 @@ function default_no_category_name($language)
 
     return $translations['no_category'] ?? 'No category';
 }
+
+/** Every text "No category" was ever seeded with, in all languages. */
+function default_no_category_names(): array
+{
+    static $names = null;
+    if ($names === null) {
+        $names = ['No category' => true];
+        foreach (glob(__DIR__ . '/i18n/*.php') as $file) {
+            $language = basename($file, '.php');
+            if (!in_array($language, ['getlang', 'languages'], true)) {
+                $names[default_no_category_name($language)] = true;
+            }
+        }
+    }
+    return array_keys($names);
+}
+
+/**
+ * The id of the account's "No category" row, or null. That is its oldest
+ * category, unless the owner renamed it and uses it as a real one.
+ */
+function wallos_no_category_id($db, $userId)
+{
+    $stmt = $db->prepare('SELECT id, name FROM categories WHERE user_id = :userId ORDER BY id LIMIT 1');
+    $stmt->bindValue(':userId', $userId, SQLITE3_INTEGER);
+    $row = $stmt->execute()->fetchArray(SQLITE3_ASSOC);
+
+    return $row && in_array(html_entity_decode($row['name'], ENT_QUOTES, 'UTF-8'), default_no_category_names(), true)
+        ? (int) $row['id'] : null;
+}

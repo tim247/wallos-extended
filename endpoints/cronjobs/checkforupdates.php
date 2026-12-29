@@ -5,18 +5,10 @@ require_once 'validate.php';
 require_once __DIR__ . '/../../includes/connect_endpoint_crontabs.php';
 require_once __DIR__ . '/../../includes/version.php';
 
+require_once __DIR__ . '/../../includes/http_client.php';
 $url = "https://api.github.com/repos/$extRepository/releases/latest";
-$headers = ['User-Agent: Wallos-Extended', 'Accept: application/vnd.github+json'];
-if (function_exists('curl_init')) {
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HTTPHEADER => $headers, CURLOPT_TIMEOUT => 15, CURLOPT_FOLLOWLOCATION => true]);
-    $fetch = curl_exec($ch);
-    $fetch = curl_getinfo($ch, CURLINFO_RESPONSE_CODE) === 200 ? $fetch : false;
-    curl_close($ch);
-} else {
-    $context = stream_context_create(['http' => ['header' => implode("\r\n", $headers) . "\r\n", 'timeout' => 15]]);
-    $fetch = @file_get_contents($url, false, $context);
-}
+$context = stream_context_create(['http' => ['header' => "User-Agent: Wallos-Extended\r\nAccept: application/vnd.github+json"]]);
+$fetch = wallos_http_get($url, $context)['body'];
 if ($fetch === false) {
     die("Error fetching data from GitHub API\n");
 }

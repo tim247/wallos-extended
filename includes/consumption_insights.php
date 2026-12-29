@@ -417,19 +417,13 @@ function loadDailyTemperatures(SQLite3 $db, float $lat, float $lon, string $from
     return $days;
 }
 
-/** Small GET with timeout; cURL when available. Returns the body or null. */
+/** Small GET with timeout. Returns the body or null. */
 function consumptionHttpGet(string $url): ?string
 {
-    if (function_exists('curl_init')) {
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_USERAGENT => 'Wallos-Extended']);
-        $body = curl_exec($ch);
-        $ok = curl_getinfo($ch, CURLINFO_RESPONSE_CODE) === 200;
-        curl_close($ch);
-        return $ok && is_string($body) ? $body : null;
-    }
-    $body = @file_get_contents($url, false, stream_context_create(['http' => ['timeout' => 15, 'header' => "User-Agent: Wallos-Extended\r\n"]]));
-    return $body === false ? null : $body;
+    require_once __DIR__ . '/http_client.php';
+    $context = stream_context_create(['http' => ['header' => 'User-Agent: Wallos-Extended']]);
+    $body = wallos_http_get($url, $context)['body'];
+    return is_string($body) ? $body : null;
 }
 
 const METER_FORECAST_METHODS = ['auto', 'weather', 'previous_year', 'recent'];

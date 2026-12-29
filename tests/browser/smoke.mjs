@@ -63,7 +63,8 @@ try {
     const response = await page.goto(`${base}/${path}`);
     await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
     const html = await page.content();
-    const phpError = /<b>(Warning|Notice|Deprecated|Fatal error)<\/b>/.test(html);
+    // Without display_errors a fatal error shows only as a page that stops early.
+    const phpError = /<b>(Warning|Notice|Deprecated|Fatal error)<\/b>/.test(html) || !(await response.text()).includes('</html>');
     check(response.ok() && !phpError, `${path}: loads without PHP errors`);
     const bad = await page.evaluate(overflowScan);
     check(bad.length === 0, `${path}: nothing wider than the phone${bad.length ? ' (' + bad.join(', ') + ')' : ''}`);

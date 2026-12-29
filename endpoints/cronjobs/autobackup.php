@@ -43,6 +43,8 @@ if ($webdavUrl !== '' && preg_match('#^https?://#i', $webdavUrl)) {
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => 300,
     ]);
+    require_once __DIR__ . '/../../includes/http_client.php';
+    wallos_configure_proxy_for($curl);
     curl_exec($curl);
     $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
     $error = curl_error($curl);

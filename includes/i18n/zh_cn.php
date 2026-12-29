@@ -5,6 +5,8 @@ $i18n = [
     "create_account" => "请创建帐号后登录",
     "username" => "用户名",
     "password" => "密码",
+    "oidc_password_managed" => "您的密码由身份提供商管理。",
+    "oidc_password_legacy" => "如果您从未设置过本地密码，请在可用时通过电子邮件重置密码。",
     "email" => "电子邮箱",
     "firstname" => "名",
     "lastname" => "姓",
@@ -289,6 +291,8 @@ $i18n = [
     "currency_performance" => "为提高性能，建议您只保留常用货币。",
     "fixer_api_key" => "Fixer API 密钥",
     "provider" => "提供商",
+    "active_ai_provider" => "当前使用的提供商",
+    "add_ai_provider" => "添加提供商",
     "fixer_info" => "如果您使用多种货币，希望统计信息和订阅排序更精确，则需要 Fixer API 密钥来查询汇率（可免费申请）。",
     "get_key" => "申请密钥",
     "get_free_fixer_api_key" => "申请免费 Fixer API 密钥",
@@ -361,6 +365,13 @@ $i18n = [
     "export_subscriptions" => "导出订阅",
     "export_as_json" => "导出为 JSON",
     "export_as_csv" => "导出为 CSV",
+    "data_transfer" => "您的数据",
+    "export_data" => "导出数据",
+    "import_data" => "导入数据",
+    "data_transfer_info" => "该文件包含您的订阅、分类、货币、付款方式、家庭成员、文件夹、预算和徽标。导入会替换所有这些内容：现有数据将被删除。",
+    "import_data_confirm" => "导入会替换您的数据。您现有的订阅、分类、货币、付款方式、家庭成员、文件夹和预算将被永久删除，并替换为此文件的内容。是否继续？",
+    "import_data_success" => "导入完成，您的数据已被替换。已导入的订阅：{added}。",
+    "import_data_failed" => "未导入任何内容。",
     "danger_zone" => "危险区",
     "delete_account" => "删除账户",
     "delete_account_info" => "删除账户将删除所有数据，包括订阅、设置和家庭成员。此操作不可逆。",
@@ -637,6 +648,9 @@ $i18n = [
     // Messages used by the delete and backup endpoints
     "subscription_deleted" => "订阅已成功删除",
     "cannot_open_zip" => "无法创建备份文件",
+    "app_sign_in_question" => "允许此设备上的 Wallos 应用使用账户 {name} 吗？",
+    "app_sign_in_warning" => "仅当您刚刚在应用中发起登录时才允许。",
+    "app_sign_in_allow" => "允许",
 ];
 
 ?>

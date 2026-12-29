@@ -1,16 +1,13 @@
 <?php
 require_once 'includes/header.php';
 require_once 'includes/currency_rates.php';
+require_once 'includes/ical_token.php';
 
 // The export URL carries a calendar-only token, not the API key: the feed is
 // read-only, while the API key also authenticates every write endpoint. A
 // read-only viewer gets neither: the token would outlive their access.
-if (empty($isReadOnlyAccount) && empty($userData['ical_token'])) {
-  $userData['ical_token'] = bin2hex(random_bytes(32));
-  $icalTokenStmt = $db->prepare('UPDATE user SET ical_token = :token WHERE id = :userId');
-  $icalTokenStmt->bindValue(':token', $userData['ical_token'], SQLITE3_TEXT);
-  $icalTokenStmt->bindValue(':userId', $userId, SQLITE3_INTEGER);
-  $icalTokenStmt->execute();
+if (empty($isReadOnlyAccount)) {
+  $userData['ical_token'] = wallos_ical_token($db, $userId);
 }
 
 function getPriceConverted($price, $currency, $database, $userId)

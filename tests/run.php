@@ -16,6 +16,13 @@ if (is_dir(WALLOS_TEST_TMP)) {
     foreach (glob(WALLOS_TEST_TMP . '/case-*.db') as $leftover) {
         @unlink($leftover);
     }
+    // The schema is built once per run, never reused from an earlier one.
+    @unlink(WALLOS_TEST_TMP . '/sandbox/db/wallos.db');
+    foreach (['includes', 'migrations'] as $folder) {
+        foreach (glob(WALLOS_TEST_TMP . "/sandbox/$folder/*.php") as $leftover) {
+            @unlink($leftover);
+        }
+    }
 } else {
     mkdir(WALLOS_TEST_TMP, 0700, true);
 }

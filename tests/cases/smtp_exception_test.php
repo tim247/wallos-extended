@@ -47,12 +47,13 @@ class Database
     }
 }
 
-function validate_smtp_host(...$args) { return true; }
+function validate_smtp_host(...$args) { return '192.0.2.25'; }
 function buildNotificationMessage(...$args) { return 'Renewal reminder'; }
 function mb_convert_encoding($value, ...$args) { return $value; }
 function error_log($message) { $GLOBALS['wallos_smtp_logs'][] = $message; }
 function curl_init($url = null) { return $url; }
 function curl_setopt(...$args) { return true; }
+function wallos_configure_proxy_for($ch) {}
 function curl_getinfo(...$args) { return 200; }
 function curl_exec($url)
 {

@@ -386,11 +386,11 @@ $subscriptionsView = (isset($_COOKIE['subscriptionsView']) && $_COOKIE['subscrip
       $print[$id]['payer_user_ids'] = $payersBySubscription[$id] ?? [];
       $print[$id]['price'] = floatval($subscription['price']);
       $print[$id]['sort_price'] = getSortPrice($subscription['price'], $subscription['currency_id'], $mainCurrencyId, $cycle, $frequency, $settings, $db);
-      $print[$id]['progress'] = getSubscriptionProgress($cycle, $frequency, $subscription['next_payment']);
+      $print[$id]['progress'] = getSubscriptionProgress($cycle, $frequency, $subscription['next_payment'], $subscription['anchor_date']);
       $print[$id]['inactive'] = $subscription['inactive'];
       $print[$id]['archived'] = $subscription['archived'] ?? 0;
       $print[$id]['pending_price_change'] = $pendingPriceChanges[$id] ?? null;
-      $print[$id]['paid_this_cycle'] = isPaidThisCycle($subscription['paid_at'] ?? null, $cycle, $frequency, $subscription['next_payment']);
+      $print[$id]['paid_this_cycle'] = isPaidThisCycle($subscription['paid_at'] ?? null, $cycle, $frequency, $subscription['next_payment'], $subscription['anchor_date']);
       $print[$id]['url'] = $subscription['url'];
       $print[$id]['notes'] = $subscription['notes'];
       $print[$id]['replacement_subscription_id'] = $subscription['replacement_subscription_id'];
@@ -434,6 +434,7 @@ $subscriptionsView = (isset($_COOKIE['subscriptionsView']) && $_COOKIE['subscrip
       }
     }
 
+    $noCategoryId = wallos_no_category_id($db, $userId); // for the form below
     $db->close();
 
     if (count($subscriptions) == 0) {
@@ -604,7 +605,7 @@ $subscriptionsView = (isset($_COOKIE['subscriptionsView']) && $_COOKIE['subscrip
           <?php
           foreach ($categories as $category) {
             ?>
-            <li role="option" aria-selected="false" data-value="<?= $category['id'] ?>">
+            <li role="option" aria-selected="false" data-value="<?= $category['id'] ?>" <?= $category['id'] == $noCategoryId ? 'data-none' : '' ?>>
               <span class="multi-select-check"></span>
               <span class="multi-select-name"><?= htmlSafe(categoryLabel($category['name'], $i18n)) ?></span>
             </li>

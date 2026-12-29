@@ -5,6 +5,8 @@ $i18n = [
     "create_account" => "É necessário criar uma conta antes de poder se logar",
     "username" => "Usuário",
     "password" => "Senha",
+    "oidc_password_managed" => "Sua senha é gerenciada pelo seu provedor de identidade.",
+    "oidc_password_legacy" => "Se você nunca definiu uma senha local, use a redefinição de senha por e-mail, quando disponível.",
     "email" => "Email",
     "firstname" => "Primeiro nome",
     "lastname" => "Sobrenome",
@@ -281,6 +283,8 @@ $i18n = [
     "currency_performance" => "Para um melhor desempenho, mantenha apenas as moedas que você utiliza.",
     "fixer_api_key" => "Chave da API do Fixer",
     "provider" => "Fornecedor",
+    "active_ai_provider" => "Fornecedor ativo",
+    "add_ai_provider" => "Adicionar fornecedor",
     "fixer_info" => "Se você utiliza múltiplas moedas e deseja ter estatísticas precisas e ordenação das assinaturas, uma chave GRATUÍTA da API do Fixer é necessária.",
     "get_key" => "Obtenha a sua chave em",
     "get_free_fixer_api_key" => "Obtenha a sua chave API do Fixer gratuitamente",
@@ -353,6 +357,13 @@ $i18n = [
     "export_subscriptions" => "Exportar assinaturas",
     "export_as_json" => "Exportar como JSON",
     "export_as_csv" => "Exportar como CSV",
+    "data_transfer" => "Seus dados",
+    "export_data" => "Exportar dados",
+    "import_data" => "Importar dados",
+    "data_transfer_info" => "O arquivo contém suas assinaturas, categorias, moedas, formas de pagamento, membros da casa, pastas, orçamentos e logotipos. A importação substitui tudo isso: o que você tem agora é excluído.",
+    "import_data_confirm" => "A importação SUBSTITUI seus dados. Suas assinaturas, categorias, moedas, formas de pagamento, membros da casa, pastas e orçamentos atuais serão excluídos permanentemente e substituídos pelo conteúdo deste arquivo. Continuar?",
+    "import_data_success" => "Importação concluída. Seus dados foram substituídos. Assinaturas importadas: {added}.",
+    "import_data_failed" => "Nada foi importado.",
     "danger_zone" => "Zona de perigo",
     "delete_account" => "Excluir conta",
     "delete_account_info" => "Excluir sua conta também excluirá todas as assinaturas e configurações.",
@@ -616,6 +627,9 @@ $i18n = [
     // Messages used by the delete and backup endpoints
     "subscription_deleted" => "Assinatura excluída com sucesso",
     "cannot_open_zip" => "Não foi possível criar o arquivo de backup",
+    "app_sign_in_question" => "Permitir que o aplicativo Wallos neste dispositivo use a conta {name}?",
+    "app_sign_in_warning" => "Permita somente se você acabou de iniciar o login pelo aplicativo.",
+    "app_sign_in_allow" => "Permitir",
 ];
 
 

@@ -33,6 +33,7 @@ wallos_test('remember-me expiry source keeps the 30 day limit and the sensitive 
     foreach (['endpoints/user/enable_totp.php', 'endpoints/user/disable_totp.php'] as $path) {
         assert_contains('wallos_revoke_other_login_tokens(', file_get_contents(WALLOS_ROOT . '/' . $path), $path . ' revokes other remember-me logins');
     }
+    assert_contains('wallos_bridge_require_password(', file_get_contents(WALLOS_ROOT . '/api/users/regenerate_api_key.php'), 'API key regeneration requires the password');
 });
 
 wallos_test('wallos_revoke_other_login_tokens keeps only the current token', function () {

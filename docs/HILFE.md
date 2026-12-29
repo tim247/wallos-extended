@@ -609,10 +609,15 @@ hochgeladenen Dokumente. *CSV* liefert nur die Kostenübersicht für Excel.
 
 ### Umstieg vom Original-Wallos
 
-Eine `wallos.db` oder Sicherung aus dem Original-Wallos lässt sich in jeder Version einspielen.
-Bei Datenbanken ab Wallos 5 werden die Migrationsnummern beim Einspielen automatisch umgesetzt
-(im Original heißen sie 000047 ff., in Wallos Extended 000101 ff.), danach werden die
-Erweiterungen (Verträge, Versicherungen …) ergänzt.
+Eine `wallos.db` oder Sicherung aus dem Original-Wallos lässt sich einspielen, solange sie nicht
+aus einer neueren Version als der hier enthaltenen stammt (siehe *Über*). Bei Datenbanken
+ab Wallos 5 werden die Migrationsnummern beim Einspielen automatisch umgesetzt, danach werden die
+Erweiterungen (Verträge, Versicherungen …) ergänzt. Stammt die Datenbank aus einer neueren
+Version des Originals, bricht Wallos Extended mit einem Hinweis ab und ändert nichts.
+
+Der Import einer Export-Datei aus dem Original ersetzt alle Daten des Kontos. Er wird deshalb
+abgelehnt, sobald das Konto Daten enthält, die nur Wallos Extended kennt (zum Beispiel Verträge,
+Kredite, Zähler oder eine Preis-Historie). Für diesen Fall ist die Sicherung der richtige Weg.
 
 ---
 

@@ -7,6 +7,8 @@ $i18n = [
     "create_account" => "Daxil olmazdan əvvəl hesab yaratmalısınız",
     "username" => "İstifadəçi adı",
     "password" => "Parol",
+    "oidc_password_managed" => "Şifrəniz şəxsiyyət provayderiniz tərəfindən idarə olunur.",
+    "oidc_password_legacy" => "Əgər heç vaxt yerli şifrə təyin etməmisinizsə, mövcud olduqda e-poçt vasitəsilə şifrəni sıfırlayın.",
     "firstname" => "Ad",
     "lastname" => "Soyad",
     "email" => "E-poçt",
@@ -306,6 +308,8 @@ $i18n = [
     "currency_performance" => "Daha yüksək performans üçün yalnız istifadə etdiyiniz valyutaları saxlayın.",
     "fixer_api_key" => "Fixer API açarı",
     "provider" => "Provayder",
+    "active_ai_provider" => "Aktiv provayder",
+    "add_ai_provider" => "Provayder əlavə et",
     "fixer_info" => "Bir neçə valyuta istifadə edirsinizsə və abunələr üzrə dəqiq statistika və sıralama istəyirsinizsə, Fixer-dən PULSUZ API açarı lazımdır.",
     "get_key" => "Açarınızı buradan alın:",
     "get_free_fixer_api_key" => "Pulsuz Fixer API açarı al",
@@ -379,6 +383,13 @@ $i18n = [
     "export_subscriptions" => "Abunələri ixrac et",
     "export_as_json" => "JSON kimi ixrac et",
     "export_as_csv" => "CSV kimi ixrac et",
+    "data_transfer" => "Məlumatlarınız",
+    "export_data" => "Məlumatları ixrac et",
+    "import_data" => "Məlumatları idxal et",
+    "data_transfer_info" => "Faylda abunəlikləriniz, kateqoriyalar, valyutalar, ödəniş üsulları, ailə üzvləri, qovluqlar, büdcələr və loqolar var. İdxal bunların hamısını əvəz edir: hazırkı məlumatlar silinir.",
+    "import_data_confirm" => "İdxal məlumatlarınızı ƏVƏZ EDİR. Hazırkı abunəlikləriniz, kateqoriyalar, valyutalar, ödəniş üsulları, ailə üzvləri, qovluqlar və büdcələr həmişəlik silinəcək və bu faylın məzmunu ilə əvəz olunacaq. Davam edilsin?",
+    "import_data_success" => "İdxal tamamlandı. Məlumatlarınız əvəz edildi. İdxal olunan abunəliklər: {added}.",
+    "import_data_failed" => "Heç nə idxal edilmədi.",
     "danger_zone" => "Təhlükəli zona",
     "delete_account" => "Hesabı sil",
     "delete_account_info" => "Hesabınızı silmək bütün abunələrinizi və parametrlərinizi də siləcək.",
@@ -617,6 +628,9 @@ $i18n = [
     // Messages used by the delete and backup endpoints
     "subscription_deleted" => "Abunəlik uğurla silindi",
     "cannot_open_zip" => "Ehtiyat nüsxə faylı yaradıla bilmədi",
+    "app_sign_in_question" => "Bu cihazdakı Wallos tətbiqinə {name} hesabından istifadə etməyə icazə verilsin?",
+    "app_sign_in_warning" => "Yalnız tətbiqdən daxil olmağa indi başlamısınızsa icazə verin.",
+    "app_sign_in_allow" => "İcazə ver",
 ];
 
 
