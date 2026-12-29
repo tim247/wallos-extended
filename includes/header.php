@@ -19,7 +19,8 @@ require_once 'libs/csrf.php';
 
 require_once 'i18n/languages.php';
 require_once 'i18n/getlang.php';
-require_once 'i18n/' . $lang . '.php';
+// Not require_once: a migration that just ran may have read the file already.
+require 'i18n/' . $lang . '.php';
 
 require_once 'getsettings.php';
 require_once 'update_next_payment.php';

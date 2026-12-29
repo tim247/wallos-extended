@@ -7,7 +7,8 @@ ob_end_clean();
 
 require_once 'includes/i18n/languages.php';
 require_once 'includes/i18n/getlang.php';
-require_once 'includes/i18n/' . $lang . '.php';
+// Not require_once: a migration that just ran may have read the file already.
+require 'includes/i18n/' . $lang . '.php';
 
 require_once 'includes/version.php';
 require_once 'includes/theme_helpers.php';

@@ -38,6 +38,21 @@ try {
         echo "No migrations to run.\n";
     }
 
+    if ($requiredMigrations) {
+        // A page that runs this may still hold a query result with rows left (the user
+        // count of checkuser.php, for one). It would lock tables that a migration drops.
+        foreach (get_defined_vars() as $openResult) {
+            if ($openResult instanceof SQLite3Result) {
+                try {
+                    $openResult->reset();
+                } catch (Throwable) {
+                    // Already finalized.
+                }
+            }
+        }
+        unset($openResult);
+    }
+
     foreach ($requiredMigrations as $migration) {
         $db->exec('BEGIN IMMEDIATE');
         try {

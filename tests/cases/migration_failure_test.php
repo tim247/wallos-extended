@@ -25,6 +25,14 @@ wallos_test('failed migrations roll back schema and tracking and can be retried 
         assert_same(2, $db->querySingle('SELECT COUNT(*) FROM migrations'), 'retry recorded once');
         include $root . '/includes/run_migrations.php';
         assert_same(2, $db->querySingle('SELECT COUNT(*) FROM migrations'), 'completed migrations not rerun');
+
+        // The first page of a new installation still holds the user count when it migrates.
+        $db->exec('INSERT INTO example VALUES (1)');
+        $openResult = $db->query('SELECT COUNT(*) FROM example');
+        $openResult->fetchArray();
+        file_put_contents($root . '/migrations/000003.php', '<?php $db->exec("DROP TABLE example");');
+        include $root . '/includes/run_migrations.php';
+        assert_same(3, $db->querySingle('SELECT COUNT(*) FROM migrations'), 'an open result of the page does not lock the tables');
     } finally {
         ob_end_clean();
         $db->close();
