@@ -845,6 +845,10 @@ body.light img.logo-theme-variant[data-native-theme="dark"] {
   align-items: center;
 }
 
+.subscriptions:not(.grid-view) .subscription .payment_method {
+  min-width: 44px;
+}
+
 .subscription .payment_method img {
   width: 44px;
   height: 30px;
@@ -1442,6 +1446,16 @@ header #avatar {
 .settings-notes>p>span {
   font-size: inherit;
   color: inherit;
+}
+
+.account-fixer .settings-notes>p:not(:first-child) {
+  flex-direction: column;
+  gap: 6px;
+}
+
+.account-fixer .settings-notes>p>span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .credits-list>div>span,
@@ -7681,3 +7695,47 @@ input.below-break-even {
 /* Logo of a contract / insurance on its card, in place of the type icon. */
 .module-card-icon.module-card-logo { width: 72px; height: 36px; display: flex; align-items: center; justify-content: center; }
 .module-card-icon.module-card-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+.ai-provider {
+  border: 1px solid var(--border-color, #8888);
+  border-radius: 8px;
+  padding: 8px 20px;
+  margin-bottom: 12px;
+  min-width: 0;
+}
+
+.ai-provider-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ai-provider summary {
+  cursor: pointer;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.ai-provider-fields {
+  padding-top: 8px;
+}
+
+.ai-provider-heading::before {
+  content: '▸';
+}
+
+.ai-provider details[open] > summary::before {
+  content: '▾';
+}
+
+.ai-provider-title {
+  flex: 1;
+  min-width: 100px;
+}
+
+.account-ai-settings .ai-active-provider,
+.account-ai-settings .ai-run-schedule {
+  margin-top: 20px;
+}

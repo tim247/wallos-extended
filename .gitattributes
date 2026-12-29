@@ -1,3 +1,5 @@
+# LF everywhere, like the merged upstream trees (a CRLF side turns every changed file into one big conflict)
+* text=auto eol=lf
 # Files executed inside Linux containers must keep LF line endings (Windows checkouts with core.autocrlf)
 *.sh text eol=lf
 cronjobs text eol=lf

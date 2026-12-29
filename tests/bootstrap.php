@@ -110,20 +110,22 @@ function wallos_test_database()
     if ($template === null) {
         $sandbox = WALLOS_TEST_TMP . '/sandbox';
 
-        if (!is_dir($sandbox)) {
-            mkdir($sandbox, 0700, true);
-            foreach (['endpoints/cronjobs', 'includes', 'migrations', 'db'] as $directory) {
-                mkdir($sandbox . '/' . $directory, 0700, true);
+        if (!file_exists($sandbox . '/includes/run_migrations.php')) {
+            foreach (['endpoints/cronjobs', 'includes/i18n', 'migrations', 'db'] as $directory) {
+                if (!is_dir($sandbox . '/' . $directory)) {
+                    mkdir($sandbox . '/' . $directory, 0700, true);
+                }
             }
 
             foreach (glob(WALLOS_ROOT . '/migrations/*.php') as $migration) {
                 copy($migration, $sandbox . '/migrations/' . basename($migration));
             }
             copy(WALLOS_ROOT . '/endpoints/cronjobs/createdatabase.php', $sandbox . '/endpoints/cronjobs/createdatabase.php');
-            copy(WALLOS_ROOT . '/includes/run_migrations.php', $sandbox . '/includes/run_migrations.php');
-            // Migrations may load helpers from includes/ (000058: cancellation_letter.php, which loads pdf_letter.php).
-            foreach (['cancellation_letter.php', 'pdf_letter.php'] as $helper) {
-                copy(WALLOS_ROOT . '/includes/' . $helper, $sandbox . '/includes/' . $helper);
+            // Migrations may load helpers and language files from includes/.
+            foreach (['', 'i18n/'] as $folder) {
+                foreach (glob(WALLOS_ROOT . '/includes/' . $folder . '*.php') as $include) {
+                    copy($include, $sandbox . '/includes/' . $folder . basename($include));
+                }
             }
         }
 

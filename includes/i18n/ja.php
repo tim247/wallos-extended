@@ -7,6 +7,8 @@ $i18n = [
     "create_account" => "ログインする前にアカウントを作成する必要があります",
     "username" => "ユーザー名",
     "password" => "パスワード",
+    "oidc_password_managed" => "パスワードはIDプロバイダによって管理されています。",
+    "oidc_password_legacy" => "ローカルパスワードを設定したことがない場合は、利用可能であればメールによるパスワードリセットを使用してください。",
     "firstname" => "名",
     "lastname" => "苗字",
     "email" => "メール",
@@ -306,6 +308,8 @@ $i18n = [
     "currency_performance" => "パフォーマンスを向上させるには、使用する通貨のみを保持してください。",
     "fixer_api_key" => "FixerのAPIキー",
     "provider" => "プロバイダ",
+    "active_ai_provider" => "使用するプロバイダ",
+    "add_ai_provider" => "プロバイダを追加",
     "fixer_info" => "複数の通貨を使用し、定期購入に関する正確な統計と並べ替えが必要な場合は、Fixerからの無料APIキーが必要です。",
     "get_key" => "キーを入手する",
     "get_free_fixer_api_key" => "無料のFixer APIキーを取得",
@@ -379,6 +383,13 @@ $i18n = [
     "export_subscriptions" => "定期購入をエクスポート",
     "export_as_json" => "JSONとしてエクスポート",
     "export_as_csv" => "CSVとしてエクスポート",
+    "data_transfer" => "あなたのデータ",
+    "export_data" => "データをエクスポート",
+    "import_data" => "データをインポート",
+    "data_transfer_info" => "ファイルには、サブスクリプション、カテゴリー、通貨、支払い方法、世帯メンバー、フォルダー、予算、ロゴが含まれます。インポートするとこれらはすべて置き換えられ、現在のデータは削除されます。",
+    "import_data_confirm" => "インポートするとデータが置き換えられます。現在のサブスクリプション、カテゴリー、通貨、支払い方法、世帯メンバー、フォルダー、予算は完全に削除され、このファイルの内容に置き換わります。続行しますか？",
+    "import_data_success" => "インポートが完了し、データを置き換えました。インポートしたサブスクリプション: {added}",
+    "import_data_failed" => "何もインポートされませんでした。",
     "danger_zone" => "危険地帯",
     "delete_account" => "アカウントを削除",
     "delete_account_info" => "アカウントを削除するとすべてのサブスクリプションと設定も削除されます。",
@@ -622,6 +633,9 @@ $i18n = [
     // Messages used by the delete and backup endpoints
     "subscription_deleted" => "サブスクリプションを削除しました",
     "cannot_open_zip" => "バックアップファイルを作成できませんでした",
+    "app_sign_in_question" => "この端末の Wallos アプリにアカウント {name} の利用を許可しますか？",
+    "app_sign_in_warning" => "アプリからログインを開始した直後の場合にのみ許可してください。",
+    "app_sign_in_allow" => "許可",
 ];
 
 

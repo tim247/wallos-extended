@@ -5,6 +5,8 @@ $i18n = [
     "create_account" => "Giriş yapabilmeniz için önce bir hesap oluşturmanız gerekiyor",
     "username" => "Kullanıcı Adı",
     "password" => "Şifre",
+    "oidc_password_managed" => "Parolanız kimlik sağlayıcınız tarafından yönetilir.",
+    "oidc_password_legacy" => "Daha önce yerel bir parola belirlemediyseniz, kullanılabiliyorsa e-posta ile parola sıfırlamayı kullanın.",
     "email" => "E-posta",
     "firstname" => "Ad",
     "lastname" => "Soy isim",
@@ -281,6 +283,8 @@ $i18n = [
     "currency_performance" => "Performansı artırmak için sadece kullandığınız para birimlerini tutun.",
     "fixer_api_key" => "Fixer API Anahtarı",
     "provider" => "Sağlayıcı",
+    "active_ai_provider" => "Etkin sağlayıcı",
+    "add_ai_provider" => "Sağlayıcı ekle",
     "fixer_info" => "Birden fazla para birimi kullanıyorsanız ve aboneliklerde doğru istatistikler ve sıralama istiyorsanız, Fixer'dan ÜCRETSİZ bir API Anahtarı gereklidir.",
     "get_key" => "Anahtarınızı şuradan alın",
     "get_free_fixer_api_key" => "Ücretsiz Fixer API Anahtarı alın",
@@ -353,6 +357,13 @@ $i18n = [
     "export_subscriptions" => "Abonelikleri dışa aktar",
     "export_as_json" => "JSON olarak dışa aktar",
     "export_as_csv" => "CSV olarak dışa aktar",
+    "data_transfer" => "Verileriniz",
+    "export_data" => "Verileri dışa aktar",
+    "import_data" => "Verileri içe aktar",
+    "data_transfer_info" => "Dosya aboneliklerinizi, kategorileri, para birimlerini, ödeme yöntemlerini, hane üyelerini, klasörleri, bütçeleri ve logoları içerir. İçe aktarma bunların tümünü değiştirir: şu anki verileriniz silinir.",
+    "import_data_confirm" => "İçe aktarma verilerinizi DEĞİŞTİRİR. Mevcut abonelikleriniz, kategoriler, para birimleri, ödeme yöntemleri, hane üyeleri, klasörler ve bütçeler kalıcı olarak silinip bu dosyanın içeriğiyle değiştirilecek. Devam edilsin mi?",
+    "import_data_success" => "İçe aktarma tamamlandı. Verileriniz değiştirildi. İçe aktarılan abonelikler: {added}.",
+    "import_data_failed" => "Hiçbir şey içe aktarılmadı.",
     "danger_zone" => "Tehlikeli Bölge",
     "delete_account" => "Hesabı Sil",
     "delete_account_info" => "Hesabınızı sildiğinizde tüm abonelikleriniz ve ayarlarınız da silinecektir.",
@@ -616,6 +627,9 @@ $i18n = [
     // Messages used by the delete and backup endpoints
     "subscription_deleted" => "Abonelik başarıyla silindi",
     "cannot_open_zip" => "Yedekleme dosyası oluşturulamadı",
+    "app_sign_in_question" => "Bu cihazdaki Wallos uygulaması {name} hesabını kullanabilsin mi?",
+    "app_sign_in_warning" => "Yalnızca girişi az önce uygulamadan başlattıysanız izin verin.",
+    "app_sign_in_allow" => "İzin ver",
 ];
 
 

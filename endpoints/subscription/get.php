@@ -60,6 +60,7 @@ if (isset($_SESSION['loggedin']) && $_SESSION['loggedin'] === true) {
                 }
             }
             $subscriptionData['paid_at'] = $row['paid_at'];
+            $subscriptionData['anchor_date'] = $row['anchor_date'];
 
             $subscriptionJson = json_encode($subscriptionData);
             header('Content-Type: application/json');

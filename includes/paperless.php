@@ -110,6 +110,8 @@ function paperlessRequest(array $cfg, int $userId, string $path, array $query = 
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($jsonBody));
         curl_setopt($ch, CURLOPT_HTTPHEADER, ['Authorization: ' . $authScheme . ' ' . $cfg['token'], 'Accept: application/json', 'Content-Type: application/json']);
     }
+    require_once __DIR__ . '/http_client.php';
+    wallos_configure_proxy($ch, $url);
     $body = curl_exec($ch);
     if ($body === false) {
         $result['error'] = 'connection_failed';

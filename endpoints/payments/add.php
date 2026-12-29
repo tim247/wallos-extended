@@ -5,6 +5,7 @@ require_once '../../includes/inputvalidation.php';
 require_once '../../includes/getsettings.php';
 require_once '../../includes/validate_endpoint.php';
 require_once '../../includes/ssrf_helper.php';
+require_once '../../includes/http_client.php';
 require_once '../../includes/logo_fetch.php';
 
 if (!file_exists('../../images/uploads/logos')) {
@@ -64,11 +65,11 @@ function saveLogo($imageData, $uploadFile, $name, $settings)
         require_once __DIR__ . '/../../includes/gd_background_removal.php';
         $newImage = gdCropTransparent($newImage, 2);
 
-        imagepng($newImage, $uploadFile);
+        $saved = imagepng($newImage, $uploadFile);
         imagedestroy($newImage);
         unlink($tempFile);
 
-        return true;
+        return $saved;
     } else {
         return false;
     }

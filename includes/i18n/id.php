@@ -5,6 +5,8 @@ $i18n = [
     "create_account" => "Anda perlu membuat akun sebelum dapat masuk",
     "username" => "Nama Pengguna",
     "password" => "Kata Sandi",
+    "oidc_password_managed" => "Kata sandi Anda dikelola oleh penyedia identitas Anda.",
+    "oidc_password_legacy" => "Jika Anda belum pernah menetapkan kata sandi lokal, gunakan pengaturan ulang kata sandi melalui email jika tersedia.",
     "email" => "Email",
     "firstname" => "Nama depan",
     "lastname" => "Nama belakang",
@@ -282,6 +284,8 @@ $i18n = [
     "currency_performance" => "Untuk kinerja yang lebih baik, simpan hanya mata uang yang Anda gunakan.",
     "fixer_api_key" => "Kunci API Fixer",
     "provider" => "Penyedia",
+    "active_ai_provider" => "Penyedia aktif",
+    "add_ai_provider" => "Tambah penyedia",
     "fixer_info" => "Jika Anda menggunakan beberapa mata uang, dan menginginkan statistik dan pengurutan yang akurat pada langganan, Kunci API GRATIS dari Fixer diperlukan.",
     "get_key" => "Dapatkan kunci Anda di",
     "get_free_fixer_api_key" => "Dapatkan Kunci API Fixer gratis",
@@ -354,6 +358,13 @@ $i18n = [
     "export_subscriptions" => "Ekspor Langganan",
     "export_as_json" => "Ekspor sebagai JSON",
     "export_as_csv" => "Ekspor sebagai CSV",
+    "data_transfer" => "Data Anda",
+    "export_data" => "Ekspor data",
+    "import_data" => "Impor data",
+    "data_transfer_info" => "File ini berisi langganan, kategori, mata uang, metode pembayaran, anggota rumah tangga, folder, anggaran, dan logo Anda. Impor mengganti semuanya: data Anda saat ini akan dihapus.",
+    "import_data_confirm" => "Impor MENGGANTI data Anda. Langganan, kategori, mata uang, metode pembayaran, anggota rumah tangga, folder, dan anggaran Anda saat ini akan dihapus permanen dan diganti dengan isi file ini. Lanjutkan?",
+    "import_data_success" => "Impor selesai. Data Anda telah diganti. Langganan yang diimpor: {added}.",
+    "import_data_failed" => "Tidak ada yang diimpor.",
     "danger_zone" => "Zona Berbahaya",
     "delete_account" => "Hapus Akun",
     "delete_account_info" => "Menghapus akun Anda juga akan menghapus semua langganan dan pengaturan Anda.",
@@ -615,6 +626,9 @@ $i18n = [
     // Messages used by the delete and backup endpoints
     "subscription_deleted" => "Langganan berhasil dihapus",
     "cannot_open_zip" => "Tidak dapat membuat berkas cadangan",
+    "app_sign_in_question" => "Izinkan aplikasi Wallos di perangkat ini memakai akun {name}?",
+    "app_sign_in_warning" => "Izinkan hanya jika Anda baru saja mulai masuk dari aplikasi.",
+    "app_sign_in_allow" => "Izinkan",
 ];
 
 ?>

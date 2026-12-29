@@ -17,7 +17,7 @@ wallos_test('editing a subscription checks it belongs to the user before touchin
     $save = strpos($source, 'saveSubscriptionPayers(');
     assert_true($check !== false, 'add.php refuses a foreign subscription id');
     assert_true($check !== false && $save !== false && $check < $save, 'the check runs before the payer and category links are rewritten');
-    assert_contains("SELECT id FROM subscriptions WHERE id = :id AND user_id = :userId\");\r\n    \$editStmt->bindValue(':id', (int) \$_POST['id']", $source,
+    assert_contains("SELECT id FROM subscriptions WHERE id = :id AND user_id = :userId\");\n    \$editStmt->bindValue(':id', (int) \$_POST['id']", $source,
         'the check is on the edited id itself');
 });
 

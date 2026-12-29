@@ -5,6 +5,7 @@
 // subscriptions.category_id keeps the first of them (see migrations/000115.php).
 
 require_once __DIR__ . '/subscription_payers.php';
+require_once __DIR__ . '/default_names.php';
 
 // True when every id is a category of this user.
 function categoriesBelongToUser($db, $userId, array $categoryIds)
@@ -21,6 +22,17 @@ function categoriesBelongToUser($db, $userId, array $categoryIds)
         }
     }
     return true;
+}
+
+// The account's oldest category is "No category", which only means something on
+// its own: next to any other category it is dropped. Renamed, it is a real one.
+function withoutNoCategory($db, $userId, array $categoryIds)
+{
+    if (count($categoryIds) < 2) {
+        return $categoryIds;
+    }
+    $noCategory = wallos_no_category_id($db, $userId);
+    return array_values(array_filter($categoryIds, fn($id) => $id !== $noCategory));
 }
 
 // Replaces the categories of a subscription.

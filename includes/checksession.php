@@ -125,4 +125,4 @@ if (!empty($userData['readonly_of'])) {
     deadmanTouch($db, (int) $userId, $userData['last_seen'] ?? null);
 }
 
-?>
+?>

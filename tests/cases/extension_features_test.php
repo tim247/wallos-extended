@@ -783,7 +783,7 @@ wallos_test('Kfz-Steuer counts in the fixed costs as its own area', function () 
 });
 
 wallos_test('contracts and insurances keep their logos when unused logos are cleaned up', function () {
-    foreach (['includes/logo_cleanup.php', 'endpoints/admin/deleteunusedlogos.php'] as $file) {
+    foreach (['includes/logo_cleanup.php', 'includes/unused_logos.php'] as $file) {
         $source = file_get_contents(WALLOS_ROOT . '/' . $file);
         assert_contains('contracts', $source, $file . ' looks at contracts');
         assert_contains('insurances', $source, $file . ' looks at insurances');

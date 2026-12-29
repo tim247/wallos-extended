@@ -11,7 +11,7 @@ For 'add' and 'edit' actions (all optional for 'edit'):
 - price: the price of the subscription (float).
 - currency_id: the currency ID of the subscription (integer).
 - frequency: the payment frequency (integer).
-- cycle: the payment cycle (integer: 1-days, 2-weeks, 3-months, 4-years).
+- cycle: the payment cycle (integer: 1-days, 2-weeks, 3-months, 4-years, 5-one-time).
 - next_payment: the next payment date (YYYY-MM-DD).
 - start_date: the start date of the subscription (YYYY-MM-DD).
 - auto_renew: whether the subscription auto renews (1 or 0, default 1).
@@ -20,10 +20,12 @@ For 'add' and 'edit' actions (all optional for 'edit'):
   (payer_user_id[]=1&payer_user_id[]=2) when the subscription is shared. The first one is the primary payer.
 - category_id: the category ID (integer), or several IDs separated by commas (1,2) / as an array
   (category_id[]=1&category_id[]=2) when the subscription belongs to more than one. The first one is the primary category.
+- folder_id: the folder ID (integer); empty or 0 for none.
 - notes: subscription notes (string, Markdown supported).
 - url: subscription URL (string).
 - logo_url: an image URL to download as the logo (string).
 - logo: direct image file upload for the logo.
+- remove_logo: for 'edit', 1 to leave the subscription without a logo (ignored when a new one is sent).
 - notify / notifications: whether to send payment notifications (1 or 0).
 - notify_days_before: how many days before to send notification (integer).
 - inactive: whether the subscription is inactive (1 or 0).
@@ -50,10 +52,12 @@ error_reporting(E_ERROR | E_PARSE);
 require_once '../../includes/connect_endpoint.php';
 require_once '../../includes/inputvalidation.php';
 require_once '../../includes/ssrf_helper.php';
+require_once '../../includes/http_client.php';
 require_once '../../includes/logo_fetch.php';
 require_once '../../includes/logo_theme_variant.php';
 require_once '../../includes/subscription_payers.php';
 require_once '../../includes/subscription_categories.php';
+require_once '../../includes/payment_schedule.php';
 
 header('Content-Type: application/json; charset=UTF-8');
 
@@ -139,8 +143,9 @@ function getLogoFromUrl($url, $uploadDir, $name, $settings)
     }
 
     $fileName = time() . '-' . sanitizeFilename($name) . '.png';
+    $uploadFile = $uploadDir . $fileName;
 
-    if (saveLogo($fetch['data'], $uploadDir . $fileName, $name, $settings)) {
+    if (saveLogo($fetch['data'], $uploadFile, $name, $settings)) {
         return ['success' => true, 'filename' => $fileName];
     }
 
@@ -320,6 +325,24 @@ function generateLogoThemeVariant($logo, $removeBackgroundEnabled)
     return [$logoTextColor, $logoVariant];
 }
 
+function requireOwnFolder($db, $userId, $folderId)
+{
+    if ($folderId === null) {
+        return;
+    }
+    $stmt = $db->prepare("SELECT id FROM folders WHERE id = :id AND user_id = :userId");
+    $stmt->bindValue(':id', $folderId, SQLITE3_INTEGER);
+    $stmt->bindValue(':userId', $userId, SQLITE3_INTEGER);
+    if (!$stmt->execute()->fetchArray()) {
+        echo json_encode([
+            'success' => false,
+            'title' => 'Invalid folder ID',
+            'message' => 'The specified folder does not exist or does not belong to you.'
+        ]);
+        exit;
+    }
+}
+
 switch ($action) {
     case 'add':
         $name = $_POST['name'] ?? null;
@@ -327,6 +350,9 @@ switch ($action) {
         $currencyId = $_POST['currency_id'] ?? null;
         $frequency = $_POST['frequency'] ?? null;
         $cycle = $_POST['cycle'] ?? null;
+        if (validate_frequency($cycle, 5, 5)) {
+            $frequency = 1;
+        }
         $nextPayment = $_POST['next_payment'] ?? null;
         $startDate = $_POST['start_date'] ?? date('Y-m-d');
         
@@ -334,11 +360,15 @@ switch ($action) {
         $autoRenew = ($autoRenew === '0' || $autoRenew === 0) ? 0 : 1;
 
         $paymentMethodId = $_POST['payment_method_id'] ?? null;
+        if ($paymentMethodId === '') {
+            $paymentMethodId = null;
+        }
         $payerIds = parsePayerIds($_POST['payer_user_id'] ?? []);
         $payerUserId = $payerIds[0] ?? null;
-        $categoryIds = parsePayerIds($_POST['category_id'] ?? []);
+        $categoryIds = withoutNoCategory($db, $userId, parsePayerIds($_POST['category_id'] ?? []));
         $categoryId = $categoryIds[0] ?? null;
         
+        $folderId = intval($_POST['folder_id'] ?? 0) ?: null;
         $notes = isset($_POST['notes']) ? validate_markdown($_POST['notes']) : '';
         $url = isset($_POST['url']) ? validate($_POST['url']) : '';
         
@@ -380,15 +410,19 @@ switch ($action) {
         $price = floatval($price);
         $currencyId = intval($currencyId);
         $frequency = intval($frequency);
-        $cycle = validate_frequency($cycle, 1, 4) ? (int)$cycle : 0;
+        $cycle = validate_frequency($cycle, 1, 5) ? (int)$cycle : 0;
 
-        if (!in_array($cycle, [1, 2, 3, 4], true)) {
+        if (!in_array($cycle, [1, 2, 3, 4, 5], true)) {
             echo json_encode([
                 'success' => false,
                 'title' => 'Invalid parameter',
-                'message' => 'Parameter "cycle" must be 1 (Days), 2 (Weeks), 3 (Months), or 4 (Years).'
+                'message' => 'Parameter "cycle" must be 1 (Days), 2 (Weeks), 3 (Months), 4 (Years), or 5 (One-time).'
             ]);
             exit;
+        }
+
+        if ($cycle === 5) {
+            $autoRenew = 0;
         }
 
         // Validate Dates
@@ -452,6 +486,8 @@ switch ($action) {
             exit;
         }
 
+        requireOwnFolder($db, $userId, $folderId);
+
         // Payment Method
         if ($paymentMethodId !== null) {
             $paymentMethodId = intval($paymentMethodId);
@@ -479,6 +515,10 @@ switch ($action) {
             if (!$repRes) {
                 $replacementSubscriptionId = null;
             }
+        }
+
+        if ($cycle === 5) {
+            $autoRenew = 0;
         }
 
         // Process Logo
@@ -509,12 +549,12 @@ switch ($action) {
                             name, logo, price, currency_id, next_payment, cycle, frequency, notes,
                             payment_method_id, payer_user_id, category_id, notify, inactive, url,
                             notify_days_before, user_id, cancellation_date, replacement_subscription_id,
-                            auto_renew, start_date, logo_text_color, logo_variant
+                            auto_renew, start_date, logo_text_color, logo_variant, folder_id
                         ) VALUES (
                             :name, :logo, :price, :currencyId, :nextPayment, :cycle, :frequency, :notes,
                             :paymentMethodId, :payerUserId, :categoryId, :notify, :inactive, :url,
                             :notifyDaysBefore, :userId, :cancellationDate, :replacement_subscription_id,
-                            :autoRenew, :startDate, :logoTextColor, :logoVariant
+                            :autoRenew, :startDate, :logoTextColor, :logoVariant, :folderId
                         )";
         $stmtInsert = $db->prepare($sqlInsert);
         $stmtInsert->bindParam(':name', $name, SQLITE3_TEXT);
@@ -539,11 +579,14 @@ switch ($action) {
         $stmtInsert->bindParam(':replacement_subscription_id', $replacementSubscriptionId, SQLITE3_INTEGER);
         $stmtInsert->bindParam(':autoRenew', $autoRenew, SQLITE3_INTEGER);
         $stmtInsert->bindParam(':startDate', $startDate, SQLITE3_TEXT);
+        $stmtInsert->bindParam(':folderId', $folderId, SQLITE3_INTEGER);
 
         if ($stmtInsert->execute()) {
             $newSubscriptionId = $db->lastInsertRowID();
             saveSubscriptionPayers($db, $newSubscriptionId, $payerIds);
             saveSubscriptionCategories($db, $newSubscriptionId, $categoryIds);
+            // The defaulted start date (today) says nothing about the billing day.
+            wallos_save_anchor_date($db, $newSubscriptionId, null, $_POST['start_date'] ?? null);
             $addResponse = [
                 'success' => true,
                 'title' => 'Subscription added',
@@ -596,7 +639,9 @@ switch ($action) {
         $name = isset($_POST['name']) ? validate($_POST['name']) : $subscription['name'];
         $price = isset($_POST['price']) ? floatval($_POST['price']) : $subscription['price'];
         $currencyId = isset($_POST['currency_id']) ? intval($_POST['currency_id']) : $subscription['currency_id'];
-        $frequency = $_POST['frequency'] ?? $subscription['frequency'];
+        $cycle = $_POST['cycle'] ?? $subscription['cycle'];
+        $frequency = validate_frequency($cycle, 5, 5)
+            ? 1 : ($_POST['frequency'] ?? $subscription['frequency']);
         if (!validate_frequency($frequency)) {
             echo json_encode(['success' => false, 'title' => 'Invalid parameter',
                 'message' => 'Parameter "frequency" must be an integer between 1 and 366.']);
@@ -605,7 +650,7 @@ switch ($action) {
         $frequency = (int)$frequency;
 
         $cycle = $_POST['cycle'] ?? $subscription['cycle'];
-        $cycle = validate_frequency($cycle, 1, 4) ? (int)$cycle : 0;
+        $cycle = validate_frequency($cycle, 1, 5) ? (int)$cycle : 0;
         $nextPayment = isset($_POST['next_payment']) ? $_POST['next_payment'] : $subscription['next_payment'];
         
         $autoRenew = $subscription['auto_renew'];
@@ -632,8 +677,14 @@ switch ($action) {
         $categoryIds = null;
         $categoryId = $subscription['category_id'];
         if (isset($_POST['category_id'])) {
-            $categoryIds = parsePayerIds($_POST['category_id']);
+            $categoryIds = withoutNoCategory($db, $userId, parsePayerIds($_POST['category_id']));
             $categoryId = $categoryIds[0] ?? null;
+        }
+
+        $folderId = $subscription['folder_id'];
+        if (isset($_POST['folder_id'])) {
+            $folderId = intval($_POST['folder_id']) ?: null;
+            requireOwnFolder($db, $userId, $folderId);
         }
 
         $notes = isset($_POST['notes']) ? validate_markdown($_POST['notes']) : $subscription['notes'];
@@ -679,13 +730,17 @@ switch ($action) {
             exit;
         }
 
-        if (!in_array($cycle, [1, 2, 3, 4], true)) {
+        if (!in_array($cycle, [1, 2, 3, 4, 5], true)) {
             echo json_encode([
                 'success' => false,
                 'title' => 'Invalid cycle',
-                'message' => 'Parameter "cycle" must be 1 (Days), 2 (Weeks), 3 (Months), or 4 (Years).'
+                'message' => 'Parameter "cycle" must be 1 (Days), 2 (Weeks), 3 (Months), 4 (Years), or 5 (One-time).'
             ]);
             exit;
+        }
+
+        if ($cycle === 5) {
+            $autoRenew = 0;
         }
 
         // Validate Dates
@@ -812,6 +867,11 @@ switch ($action) {
             }
         }
 
+        if (!$logoChanged && $logoUrl === "" && empty($_FILES['logo']['name']) && ($_POST['remove_logo'] ?? '') === '1') {
+            $logo = '';
+            $logoChanged = true;
+        }
+
         if ($logoChanged) {
             [$logoTextColor, $logoVariant] = generateLogoThemeVariant($logo, $removeBackgroundEnabled);
         }
@@ -838,7 +898,8 @@ switch ($action) {
                             url = :url,
                             notify_days_before = :notifyDaysBefore,
                             cancellation_date = :cancellationDate,
-                            replacement_subscription_id = :replacement_subscription_id
+                            replacement_subscription_id = :replacement_subscription_id,
+                            folder_id = :folderId
                        WHERE id = :id AND user_id = :userId";
 
         $stmtUpdate = $db->prepare($sqlUpdate);
@@ -863,6 +924,7 @@ switch ($action) {
         $stmtUpdate->bindParam(':notifyDaysBefore', $notifyDaysBefore, SQLITE3_INTEGER);
         $stmtUpdate->bindParam(':cancellationDate', $cancellationDate, SQLITE3_TEXT);
         $stmtUpdate->bindParam(':replacement_subscription_id', $replacementSubscriptionId, SQLITE3_INTEGER);
+        $stmtUpdate->bindParam(':folderId', $folderId, SQLITE3_INTEGER);
         $stmtUpdate->bindParam(':id', $subscriptionId, SQLITE3_INTEGER);
         $stmtUpdate->bindParam(':userId', $userId, SQLITE3_INTEGER);
 
@@ -873,6 +935,7 @@ switch ($action) {
             if ($categoryIds !== null) {
                 saveSubscriptionCategories($db, $subscriptionId, $categoryIds);
             }
+            wallos_save_anchor_date($db, $subscriptionId, $subscription['next_payment'], $startDate);
             $updateResponse = [
                 'success' => true,
                 'title' => 'Subscription updated',

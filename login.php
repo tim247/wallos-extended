@@ -83,7 +83,7 @@ if ($adminRow['login_disabled'] == 1) {
         $stmt = $db->prepare($query);
         $result = $stmt->execute();
         $settings = $result->fetchArray(SQLITE3_ASSOC);
-        setcookie('colorTheme', $settings['color_theme'], [
+        setcookie('colorTheme', $settings['color_theme'] ?? 'blue', [
             'expires' => $cookieExpire,
             'samesite' => 'Lax',
         ]);
@@ -145,16 +145,7 @@ if ($oidcEnabled) {
     $state = bin2hex(random_bytes(16));
     $_SESSION['oidc_state'] = $state;
 
-    // Build the OIDC authorization URL
-    $params = http_build_query([
-        'response_type' => 'code',
-        'client_id' => $oidcSettings['client_id'],
-        'redirect_uri' => $oidcSettings['redirect_url'],
-        'scope' => $oidcSettings['scopes'],
-        'state' => $state,
-    ]);
-
-    $oidc_auth_url = rtrim($oidcSettings['authorization_url'], '?') . '?' . $params;
+    $oidc_auth_url = wallos_oidc_authorization_url($oidcSettings, $state);
 }
 
 $loginFailed = false;
@@ -256,7 +247,7 @@ if (isset($_POST['username']) && isset($_POST['password']) && $password_login_di
                 $stmt->bindValue(':userId', $userId, SQLITE3_INTEGER);
                 $result = $stmt->execute();
                 $settings = $result->fetchArray(SQLITE3_ASSOC);
-                setcookie('colorTheme', $settings['color_theme'], [
+                setcookie('colorTheme', $settings['color_theme'] ?? 'blue', [
                     'expires' => $cookieExpire,
                     'samesite' => 'Lax'
                 ]);

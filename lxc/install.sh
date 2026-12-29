@@ -111,6 +111,14 @@ server {
         return 403;
     }
 
+    # Local models can take longer than the default 60-second FastCGI timeout.
+    location ~ ^/endpoints/ai/(generate_recommendations|translate_categories)\.php\$ {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php$PHP_VER-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME \$document_root\$fastcgi_script_name;
+        fastcgi_read_timeout 330s;
+    }
+
     location ~ \.php\$ {
         include fastcgi_params;
         fastcgi_pass unix:/run/php/php$PHP_VER-fpm.sock;

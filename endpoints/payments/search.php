@@ -1,11 +1,17 @@
 <?php
-// Logged-in users only: unauthenticated, this was an open proxy to the image search engines.
+require_once __DIR__ . '/../../includes/http_client.php';
+require_once '../../includes/ssrf_helper.php';
 require_once '../../includes/connect_endpoint.php';
-if (empty($userId)) {
+
+header('Content-Type: application/json');
+
+// Both searches make the server fetch from a third party on the caller's
+// behalf, so they are for signed-in users only.
+if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
     http_response_code(401);
+    echo json_encode(['error' => 'Session expired.']);
     exit;
 }
-require_once '../../includes/ssrf_helper.php';
 
 if (isset($_GET['search'])) {
     function applyProxy($ch) {
@@ -65,6 +71,7 @@ if (isset($_GET['search'])) {
                 curl_setopt($ch, CURLOPT_PROXY, '');
                 curl_setopt($ch, CURLOPT_NOPROXY, '*');
             }
+            wallos_configure_proxy_for($ch);
             $response = curl_exec($ch);
             $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
             $redirect = curl_getinfo($ch, CURLINFO_REDIRECT_URL);

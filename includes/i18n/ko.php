@@ -7,6 +7,8 @@ $i18n = [
     "create_account" => "시작하려면 계정을 만드세요.",
     "username" => "사용자명",
     "password" => "비밀번호",
+    "oidc_password_managed" => "비밀번호는 ID 제공자가 관리합니다.",
+    "oidc_password_legacy" => "로컬 비밀번호를 설정한 적이 없다면, 사용 가능한 경우 이메일을 통한 비밀번호 재설정을 이용하세요.",
     "firstname" => "이름",
     "lastname" => "성",
     "email" => "이메일",
@@ -306,6 +308,8 @@ $i18n = [
     "currency_performance" => "성능 향상을 위해 실제로 사용하는 통화만 유지하세요.",
     "fixer_api_key" => "Fixer API 키",
     "provider" => "제공자",
+    "active_ai_provider" => "사용할 제공자",
+    "add_ai_provider" => "제공자 추가",
     "fixer_info" => "여러 통화를 사용하는 경우, 정확한 정렬 결과와 통계를 산출하려면 Fixer API 키가 필요합니다.",
     "get_key" => "이곳에서 API 키 발급받기",
     "get_free_fixer_api_key" => "Fixer API 키 발급받기",
@@ -379,6 +383,13 @@ $i18n = [
     "export_subscriptions" => "구독 내보내기",
     "export_as_json" => "JSON으로 내보내기",
     "export_as_csv" => "CSV로 내보내기",
+    "data_transfer" => "내 데이터",
+    "export_data" => "데이터 내보내기",
+    "import_data" => "데이터 가져오기",
+    "data_transfer_info" => "파일에는 구독, 카테고리, 통화, 결제 수단, 가구 구성원, 폴더, 예산 및 로고가 들어 있습니다. 가져오면 이 모든 항목이 교체되며 현재 데이터는 삭제됩니다.",
+    "import_data_confirm" => "가져오기는 데이터를 교체합니다. 현재 구독, 카테고리, 통화, 결제 수단, 가구 구성원, 폴더 및 예산이 영구적으로 삭제되고 이 파일의 내용으로 교체됩니다. 계속할까요?",
+    "import_data_success" => "가져오기가 완료되어 데이터가 교체되었습니다. 가져온 구독: {added}",
+    "import_data_failed" => "아무것도 가져오지 않았습니다.",
     "danger_zone" => "위험 구역",
     "delete_account" => "계정 삭제",
     "delete_account_info" => "계정을 삭제하면 모든 구독과 설정이 함께 삭제됩니다.",
@@ -617,6 +628,9 @@ $i18n = [
     // Messages used by the delete and backup endpoints
     "subscription_deleted" => "구독이 삭제되었습니다",
     "cannot_open_zip" => "백업 파일을 만들 수 없습니다",
+    "app_sign_in_question" => "이 기기의 Wallos 앱이 {name} 계정을 사용하도록 허용할까요?",
+    "app_sign_in_warning" => "방금 앱에서 로그인을 시작한 경우에만 허용하세요.",
+    "app_sign_in_allow" => "허용",
 ];
 
 

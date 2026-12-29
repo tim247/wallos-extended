@@ -2,7 +2,7 @@
 /*
   HTTP access to endpoints/cronjobs/*.php must enforce wallos_session_identity_is_current($db)
   in addition to userId === 1, and reset stale sessions on failure, while preserving
-  CLI invocations.
+  CLI and WALLOS_ADMIN_JOB invocations.
 */
 
 function cronjob_validate_copy_dir($src, $dst)
@@ -34,7 +34,7 @@ function cronjob_validate_http_get($url, $cookieFile)
     return [$status, (string) $body];
 }
 
-wallos_test('cronjobs/validate.php rejects stale admin sessions, allows fresh admin, and preserves CLI', function () {
+wallos_test('cronjobs/validate.php rejects stale admin sessions, allows fresh admin, and preserves CLI and WALLOS_ADMIN_JOB', function () {
     $root = WALLOS_TEST_TMP . '/cronjob-validate-' . uniqid('', true);
     cronjob_validate_copy_dir(WALLOS_ROOT . '/endpoints/cronjobs', "$root/endpoints/cronjobs");
     cronjob_validate_copy_dir(WALLOS_ROOT . '/includes', "$root/includes");
@@ -58,6 +58,14 @@ $_SESSION['userId'] = (int) ($_GET['id'] ?? 1);
 $_SESSION['username'] = (string) ($_GET['username'] ?? 'admin');
 wallos_session_bind_credentials($db);
 echo 'LOGGED_IN';
+PHP
+    );
+
+    file_put_contents("$root/_test_admin_job.php", <<<'PHP'
+<?php
+define('WALLOS_ADMIN_JOB', true);
+chdir(__DIR__ . '/endpoints/cronjobs');
+require __DIR__ . '/endpoints/cronjobs/cleanupresettokens.php';
 PHP
     );
 
@@ -113,7 +121,12 @@ PHP
     [$status, $body] = cronjob_validate_http_get("$baseUrl/endpoints/cronjobs/cleanupresettokens.php", $bobCookies);
     assert_same('Unauthorized', trim($body), 'non-admin user is rejected');
 
-    // 5. CLI invocation works without a session.
+    // 5. WALLOS_ADMIN_JOB works over HTTP without a browser session.
+    [$status, $body] = cronjob_validate_http_get("$baseUrl/_test_admin_job.php", $anonCookies);
+    assert_not_contains('Unauthorized', $body, 'WALLOS_ADMIN_JOB is allowed without session');
+    assert_contains('password reset tokens', $body, 'WALLOS_ADMIN_JOB runs cronjob');
+
+    // 6. CLI invocation works without a session.
     $cliOutput = [];
     $cliExit = 0;
     exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg("$root/endpoints/cronjobs/cleanupresettokens.php"), $cliOutput, $cliExit);

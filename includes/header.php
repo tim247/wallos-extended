@@ -5,6 +5,13 @@ require_once 'run_migrations.php';
 ob_end_clean();
 require_once 'checkuser.php';
 require_once 'checksession.php';
+require_once __DIR__ . '/app_sign_in.php';
+// Every kind of sign-in lands on a page; one the app is waiting for goes on from here.
+if (wallos_app_sign_in_pending()) {
+  $db->close();
+  header('Location: app_login.php');
+  exit();
+}
 require_once 'checkredirect.php';
 require_once 'currency_formatter.php';
 
@@ -12,7 +19,8 @@ require_once 'libs/csrf.php';
 
 require_once 'i18n/languages.php';
 require_once 'i18n/getlang.php';
-require_once 'i18n/' . $lang . '.php';
+// Not require_once: a migration that just ran may have read the file already.
+require 'i18n/' . $lang . '.php';
 
 require_once 'getsettings.php';
 require_once 'update_next_payment.php';

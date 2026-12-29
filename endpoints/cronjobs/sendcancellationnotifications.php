@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../includes/http_client.php';
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
 use PHPMailer\PHPMailer\Exception;
@@ -863,6 +864,9 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
                         }
                         if ($email['encryption'] != "none") {
                             $mail->SMTPSecure = $email['encryption'];
+                        } else {
+                            $mail->SMTPSecure = false;
+                            $mail->SMTPAutoTLS = false;
                         }
                         $mail->Port = $email['smtpPort'];
 
@@ -953,6 +957,7 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
                         curl_setopt($ch, CURLOPT_TIMEOUT, 15);
                         curl_setopt($ch, CURLOPT_RESOLVE, ["{$ssrf['host']}:{$ssrf['port']}:{$ssrf['ip']}"]);
 
+                        wallos_configure_proxy_for($ch);
                         $response = curl_exec($ch);
                         
                         if ($response === false) {
@@ -1009,6 +1014,7 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
                         }
                         curl_setopt($ch, CURLOPT_RESOLVE, ["{$ssrf['host']}:{$ssrf['port']}:{$ssrf['ip']}"]);
 
+                        wallos_configure_proxy_for($ch);
                         $result = curl_exec($ch);
                         if ($result === false) {
                             echo "Error sending notifications: " . curl_error($ch) . "<br />";
@@ -1052,6 +1058,7 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
                         )
                     );
 
+                    wallos_configure_proxy_for($ch);
                     $result = curl_exec($ch);
                     if ($result === false) {
                         echo "Error sending notifications: " . curl_error($ch) . "<br />";
@@ -1084,6 +1091,7 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
                     curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
                     curl_setopt($ch, CURLOPT_TIMEOUT, 15);
 
+                    wallos_configure_proxy_for($ch);
                     $result = curl_exec($ch);
 
                     if ($result === false) {
@@ -1132,6 +1140,7 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
                         }
                         curl_setopt($ch, CURLOPT_RESOLVE, ["{$ssrf['host']}:{$ssrf['port']}:{$ssrf['ip']}"]);
 
+                        wallos_configure_proxy_for($ch);
                         $response = curl_exec($ch);
                         
                         if ($response === false) {
@@ -1202,6 +1211,7 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
                             curl_setopt($ch, CURLOPT_RESOLVE, ["{$ssrf['host']}:{$ssrf['port']}:{$ssrf['ip']}"]);
                 
                             // Execute the cURL request
+                            wallos_configure_proxy_for($ch);
                             $response = curl_exec($ch);
                             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
                 
