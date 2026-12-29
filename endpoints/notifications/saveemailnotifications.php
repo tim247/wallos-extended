@@ -35,7 +35,7 @@ if (
         // ponytail: no own server - store blanks, the senders fall back to the admin server.
         $smtpAddress = $smtpUsername = $smtpPassword = "";
         $smtpPort = 587;
-    } elseif (!validate_smtp_host($smtpAddress, (int) $smtpPort, $db)) {
+    } elseif (!validate_smtp_host($smtpAddress, (int) $smtpPort, $db, $userId)) {
         die(json_encode([
             "success" => false,
             "message" => "Security Error: SMTP host must not target link-local or loopback addresses."

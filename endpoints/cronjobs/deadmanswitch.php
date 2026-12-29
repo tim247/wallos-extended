@@ -9,6 +9,7 @@ require_once 'validate.php';
 require_once __DIR__ . '/../../includes/connect_endpoint_crontabs.php';
 require 'settimezone.php';
 require_once __DIR__ . '/../../includes/instance_config.php';
+require_once __DIR__ . '/../../includes/ssrf_helper.php';
 require_once __DIR__ . '/../../includes/deadman.php';
 require __DIR__ . '/../../libs/PHPMailer/PHPMailer.php';
 require __DIR__ . '/../../libs/PHPMailer/SMTP.php';
@@ -59,8 +60,12 @@ function deadmanMailer(SQLite3 $db, array $admin, int $userId): ?PHPMailer
     } else {
         $row = $db->querySingle('SELECT * FROM email_notifications WHERE user_id = ' . $userId . " AND smtp_address != ''", true);
         if ($row) {
+            $smtpHost = validate_smtp_host($row['smtp_address'], (int) $row['smtp_port'], $db, $userId);
+            if (!$smtpHost) {
+                return null;
+            }
             $config = ['host' => $row['smtp_address'], 'port' => $row['smtp_port'], 'user' => $row['smtp_username'],
-                'password' => $row['smtp_password'], 'encryption' => $row['encryption'], 'from' => $row['from_email']];
+                'password' => $row['smtp_password'], 'encryption' => $row['encryption'], 'from' => $row['from_email'], 'pinned' => $smtpHost];
         }
     }
     if (!$config) {
@@ -70,7 +75,10 @@ function deadmanMailer(SQLite3 $db, array $admin, int $userId): ?PHPMailer
     $mail->isSMTP();
     $mail->Timeout = 20;
     $mail->CharSet = 'UTF-8';
-    $mail->Host = $config['host'];
+    $mail->Host = $config['pinned'] ?? $config['host'];
+    if (isset($config['pinned'])) {
+        $mail->SMTPOptions = ['ssl' => ['peer_name' => rtrim($config['host'], '.')]];
+    }
     $mail->Port = (int) $config['port'];
     $mail->SMTPAuth = $config['user'] !== '' || $config['password'] !== '';
     if ($mail->SMTPAuth) {
@@ -95,7 +103,7 @@ foreach ($due as $row) {
 
     $mail = deadmanMailer($db, $admin, (int) $row['user_id']);
     if (!$mail) {
-        echo "Inactivity guard: no SMTP configured for user {$row['user_id']}\n";
+        echo "Inactivity guard: no usable SMTP server for user {$row['user_id']}\n";
         continue;
     }
     try {

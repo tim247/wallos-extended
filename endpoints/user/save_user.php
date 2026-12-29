@@ -5,6 +5,8 @@ require_once '../../includes/validate_endpoint.php';
 require_once '../../includes/frankfurter.php';
 require_once '../../includes/allratestoday.php';
 require_once '../../includes/default_names.php';
+require_once '../../includes/local_password.php';
+require_once '../../includes/session_identity.php';
 
 if (!file_exists('../../images/uploads/logos')) {
     mkdir('../../images/uploads/logos', 0777, true);
@@ -265,6 +267,13 @@ if (
         }
     }
 
+    // The address is what a password reset is sent to, so changing it takes
+    // the current password like changing the password does.
+    $emailChanged = $oldEmail != $email;
+    if ($emailChanged) {
+        wallos_require_current_password($db, $userId, (string) ($_POST['current_password'] ?? ''), $i18n);
+    }
+
     $avatar = filter_var($_POST['avatar'], FILTER_SANITIZE_URL);
     $main_currency = $_POST['main_currency'];
     $language = $_POST['language'];
@@ -294,6 +303,12 @@ if (
 
     if (isset($_POST['password']) && $_POST['password'] != "" && !$demoMode) {
         $password = $_POST['password'];
+
+        // Changing the password takes the current one, so a session or a
+        // remember-me cookie that someone else got hold of cannot be turned
+        // into a permanent takeover.
+        wallos_require_current_password($db, $userId, (string) ($_POST['current_password'] ?? ''), $i18n);
+
         if (isset($_POST['confirm_password'])) {
             $confirm = $_POST['confirm_password'];
             if ($password != $confirm) {
@@ -315,7 +330,7 @@ if (
     }
 
     if (isset($_POST['password']) && $_POST['password'] != "" && !$demoMode) {
-        $sql = "UPDATE user SET avatar = :avatar, firstname = :firstname, lastname = :lastname, email = :email, password = :password, main_currency = :main_currency, language = :language WHERE id = :userId";
+        $sql = "UPDATE user SET avatar = :avatar, firstname = :firstname, lastname = :lastname, email = :email, password = :password, local_password_set = 1, main_currency = :main_currency, language = :language WHERE id = :userId";
     } else {
         $sql = "UPDATE user SET avatar = :avatar, firstname = :firstname, lastname = :lastname, email = :email, main_currency = :main_currency, language = :language WHERE id = :userId";
     }
@@ -335,6 +350,19 @@ if (
     }
 
     $result = $stmt->execute();
+
+    if ($result && isset($_POST['password']) && $_POST['password'] != "" && !$demoMode) {
+        // A new password ends every other remember-me login. The one this
+        // browser is using is kept so the person who just changed it is not
+        // signed out.
+        wallos_revoke_other_login_tokens($db, $userId);
+
+        // Every other signed-in session is ended by the new credential stamp;
+        // this one is re-stamped so the person who changed it stays in.
+        wallos_session_bind_credentials($db);
+    } elseif ($result && $emailChanged) {
+        wallos_revoke_other_login_tokens($db, $userId);
+    }
 
     if ($result) {
         $cookieExpire = time() + (30 * 24 * 60 * 60);

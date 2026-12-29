@@ -111,6 +111,11 @@ if ($replacementSubscriptionId == 0 || $inactive == 0) {
     $replacementSubscriptionId = null;
 }
 
+// A subscription cannot replace itself.
+if ($isEdit && (int) $replacementSubscriptionId === (int) $_POST['id']) {
+    $replacementSubscriptionId = null;
+}
+
 if ($replacementSubscriptionId !== null) {
     $ownerCheck = $db->prepare("SELECT id FROM subscriptions WHERE id = :id AND user_id = :userId");
     $ownerCheck->bindParam(':id', $replacementSubscriptionId, SQLITE3_INTEGER);
@@ -130,6 +135,19 @@ function rejectForeignId($message)
     header('Content-Type: application/json');
     echo json_encode(['status' => 'Error', 'message' => $message]);
     exit();
+}
+
+// The edited subscription itself must belong to the user too. The UPDATE is
+// scoped by user_id and silently changes nothing for a foreign id, but the
+// payer and category links below are rewritten by subscription id alone.
+if ($isEdit) {
+    $editStmt = $db->prepare("SELECT id FROM subscriptions WHERE id = :id AND user_id = :userId");
+    $editStmt->bindValue(':id', (int) $_POST['id'], SQLITE3_INTEGER);
+    $editStmt->bindValue(':userId', $userId, SQLITE3_INTEGER);
+    $editResult = $editStmt->execute();
+    if (!$editResult || !$editResult->fetchArray()) {
+        rejectForeignId('The specified subscription does not exist or does not belong to you.');
+    }
 }
 
 $currStmt = $db->prepare("SELECT id FROM currencies WHERE id = :id AND user_id = :userId");
@@ -224,7 +242,7 @@ if (!$isEdit) {
                         :autoRenew, :startDate, :logoTextColor, :logoVariant
                     )";
 } else {
-    $id = $_POST['id'];
+    $id = (int) $_POST['id'];
 
     // When the logo is being replaced, remember the old files so they can be
     // removed after the update instead of lingering as orphans.

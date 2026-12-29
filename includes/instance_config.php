@@ -430,6 +430,9 @@ function wallos_email_server($db, array $row)
         return $row;
     }
 
+    // The administrator chose this server, so the internal address rules for
+    // standard users (validate_smtp_host) do not apply to it.
+    $row['instance_server'] = true;
     $settings = wallos_get_effective_admin_configuration($db)['settings'];
     foreach (['smtp_address', 'smtp_port', 'encryption', 'smtp_username', 'smtp_password'] as $column) {
         $row[$column] = $settings[$column] ?? '';
