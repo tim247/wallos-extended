@@ -4,7 +4,7 @@ require_once __DIR__ . '/api_bridge_test.php';
 wallos_test('API register: follows the registration page, and the new account can sign in', function () {
     $db = wallos_http_app()['db'];
     $account = [
-        'username' => 'carol', 'firstname' => 'Carol', 'lastname' => 'C', 'email' => 'carol@example.test',
+        'username' => 'carol', 'firstname' => 'Carol', 'lastname' => 'C & D', 'email' => 'carol@example.test',
         'password' => 'carol-password', 'confirm_password' => 'carol-password', 'main_currency' => 'USD', 'language' => 'en',
     ];
     $had = $db->querySingle('SELECT registrations_open FROM admin');
@@ -40,6 +40,7 @@ wallos_test('API register: follows the registration page, and the new account ca
     assert_same(false, $response['require_validation'] ?? null, 'no email check asked for');
     $id = (int) $db->querySingle("SELECT id FROM user WHERE username = 'carol'");
     assert_true($id > 2, 'the account exists');
+    assert_same('C &amp; D', $db->querySingle("SELECT lastname FROM user WHERE id = $id"), 'the name is escaped once');
     assert_true(password_verify('carol-password', $db->querySingle("SELECT password FROM user WHERE id = $id")), 'with a hashed password');
     assert_same(34, (int) $db->querySingle("SELECT COUNT(*) FROM currencies WHERE user_id = $id"), 'currencies');
     assert_true((int) $db->querySingle("SELECT COUNT(*) FROM categories WHERE user_id = $id") > 0, 'categories');
