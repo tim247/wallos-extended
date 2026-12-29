@@ -83,7 +83,7 @@ if ($adminRow['login_disabled'] == 1) {
         $stmt = $db->prepare($query);
         $result = $stmt->execute();
         $settings = $result->fetchArray(SQLITE3_ASSOC);
-        setcookie('colorTheme', $settings['color_theme'], [
+        setcookie('colorTheme', $settings['color_theme'] ?? 'blue', [
             'expires' => $cookieExpire,
             'samesite' => 'Lax',
         ]);
@@ -247,7 +247,7 @@ if (isset($_POST['username']) && isset($_POST['password']) && $password_login_di
                 $stmt->bindValue(':userId', $userId, SQLITE3_INTEGER);
                 $result = $stmt->execute();
                 $settings = $result->fetchArray(SQLITE3_ASSOC);
-                setcookie('colorTheme', $settings['color_theme'], [
+                setcookie('colorTheme', $settings['color_theme'] ?? 'blue', [
                     'expires' => $cookieExpire,
                     'samesite' => 'Lax'
                 ]);

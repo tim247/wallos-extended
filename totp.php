@@ -106,7 +106,7 @@ if (isset($_POST['one-time-code'])) {
         $stmt->bindValue(':id', $_SESSION['totp_user_id'], SQLITE3_INTEGER);
         $result = $stmt->execute();
         $settings = $result->fetchArray(SQLITE3_ASSOC);
-        setcookie('colorTheme', $settings['color_theme'], [
+        setcookie('colorTheme', $settings['color_theme'] ?? 'blue', [
             'expires' => $cookieExpire,
             'samesite' => 'Lax'
         ]);

@@ -60,7 +60,7 @@ $stmt = $db->prepare($query);
 $stmt->bindValue(':userId', $userId, SQLITE3_INTEGER);
 $result = $stmt->execute();
 $settings = $result->fetchArray(SQLITE3_ASSOC);
-setcookie('colorTheme', $settings['color_theme'], [
+setcookie('colorTheme', $settings['color_theme'] ?? 'blue', [
     'expires' => $cookieExpire,
     'samesite' => 'Lax'
 ]);
