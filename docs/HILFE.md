@@ -47,7 +47,7 @@ Eine Kurzfassung gibt es in der App selbst unter *Menü → Hilfe*.
 | **Versicherungen** | Haftpflicht, Hausrat, Kfz, Krankenkasse … | wie Verträge; Schadensfälle mit Bilanz, Kombi-Policen, versicherte Personen, Vorsorge-Check, Steuer-Export |
 | **Finanzierungen** | Darlehen, Bausparverträge | Tilgungsplan, Sondertilgungen (auch simulieren), Ratenänderungen, Zinsbindung, Abgleich mit Kontoauszug, Ablösung durch Bausparvertrag |
 | **Verbrauch** | Strom, Gas, Wasser, PV | Zählerstände, Auswertungen, Abrechnung prüfen, Abschlag vs. Verbrauch, Home-Assistant-Import |
-| **Kalender** | alle Zahlungen eines Monats | iCal-Link für Outlook/Google/Apple |
+| **Kalender** | alle Zahlungen eines Monats | iCal-Link für Outlook/Google/Apple (mit eigenem Kalender-Schlüssel; ältere Links mit API-Key funktionieren weiter) |
 | **Jahresübersicht** | jährliche Beiträge je Monat | Vorschlag für die monatliche Rücklage |
 | **Statistiken** | Auswertungen | Abschnitt „Haushalt“ über alle Bereiche |
 | **Kostenbericht** | alle laufenden Kosten auf einer Seite | Aufteilung nach Person, Preisänderungen, als PDF speichern |

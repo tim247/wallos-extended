@@ -52,7 +52,7 @@ function paperlessCheckUrl(string $url, int $userId)
 {
     $parts = parse_url($url);
     $scheme = strtolower($parts['scheme'] ?? '');
-    if (!$parts || !isset($parts['host']) || !in_array($scheme, ['http', 'https'], true)) {
+    if (!$parts || !isset($parts['host']) || !in_array($scheme, ['http', 'https'], true) || !wallos_url_host_is_literal($parts['host'])) {
         return 'invalid_url';
     }
     $host = $parts['host'];
@@ -63,8 +63,8 @@ function paperlessCheckUrl(string $url, int $userId)
     if (strpos($ip, '169.254.') === 0) {
         return 'address_not_allowed';
     }
-    $isPrivate = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
-    if ($isPrivate && $userId !== 1) {
+    // Behind a proxy that resolves names itself the address checked here is not the one reached.
+    if ($userId !== 1 && (wallos_ip_is_private_or_reserved($ip) || wallos_proxy_uses_remote_dns($url))) {
         return 'private_address_admin_only';
     }
     return ['host' => $host, 'ip' => $ip, 'port' => $parts['port'] ?? ($scheme === 'https' ? 443 : 80)];

@@ -19,6 +19,11 @@ $data = json_decode($postData, true);
 // unconfigured: the admin page called it managed, the test said it failed,
 // and nothing explained why. Any field that came back empty and is
 // env-managed is filled in from the effective configuration instead.
+// Only the administrator's SMTP form is backed by the instance configuration.
+// Any other user posts their own settings, and filling a blank field of theirs
+// from the environment would hand the instance SMTP credentials to whatever
+// host they typed in.
+$managedFields = $userId === 1 ? wallos_get_effective_admin_configuration($db)['managed_fields'] : [];
 $data = wallos_fill_managed_form_fields($data, [
     'smtpaddress' => 'smtp_address',
     'smtpport' => 'smtp_port',
@@ -26,9 +31,11 @@ $data = wallos_fill_managed_form_fields($data, [
     'smtpusername' => 'smtp_username',
     'smtppassword' => 'smtp_password',
     'fromemail' => 'from_email',
-], wallos_get_effective_admin_configuration($db)['managed_fields'], wallos_get_admin_settings($db));
+], $managedFields, wallos_get_admin_settings($db));
 
+$smtpOwner = $userId;
 if (trim((string) ($data["smtpaddress"] ?? "")) === "") {
+    $smtpOwner = 1; // the instance server, chosen by the administrator
     $server = wallos_email_server($db, ['from_email' => $data['fromemail'] ?? '']);
     $data = array_merge($data, ['smtpaddress' => $server['smtp_address'], 'smtpport' => $server['smtp_port'],
         'encryption' => $server['encryption'], 'smtpusername' => $server['smtp_username'],
@@ -59,7 +66,8 @@ if (
     $smtpAddress = $data["smtpaddress"];
     $smtpPort = (int) $data["smtpport"];
 
-    if (!validate_smtp_host($smtpAddress, $smtpPort, $db)) {
+    $smtpHost = validate_smtp_host($smtpAddress, $smtpPort, $db, $smtpOwner);
+    if (!$smtpHost) {
         die(json_encode([
             "success" => false,
             "message" => "Security Error: SMTP host must not target link-local or loopback addresses."
@@ -81,7 +89,8 @@ if (
     $mail->isSMTP();
     $mail->Timeout = 15;
 
-    $mail->Host = $smtpAddress;
+    $mail->Host = $smtpHost;
+    $mail->SMTPOptions = ['ssl' => ['peer_name' => rtrim($smtpAddress, '.')]];
     $mail->SMTPAuth = $smtpAuth;
     if ($smtpAuth) {
         $mail->Username = $smtpUsername;

@@ -89,6 +89,15 @@ server {
         deny all;
         return 403;
     }
+    # temp folder: backups and the staging area of a restore
+    location ^~ /.tmp/ {
+        deny all;
+        return 403;
+    }
+    location ~ ^/(tests|dev|lxc)/ {
+        deny all;
+        return 403;
+    }
     location ~ \.db\$ {
         deny all;
         return 403;

@@ -104,7 +104,7 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
     $userLanguage = resolve_language($userToNotify['language'] ?? 'en');
     require __DIR__ . '/../../includes/i18n/' . $userLanguage . '.php';
     if (php_sapi_name() !== 'cli') {
-        echo "For user: " . $userToNotify['username'] . "<br /><br />";
+        echo "For user: " . htmlspecialchars((string) $userToNotify['username'], ENT_QUOTES, 'UTF-8', false) . "<br /><br />";
     }
 
     $days = 1;
@@ -146,6 +146,7 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
         $row = wallos_email_server($db, $row);
         $emailNotificationsEnabled = $row['enabled'];
         $email['smtpAddress'] = $row["smtp_address"];
+        $email['smtpOwner'] = empty($row['instance_server']) ? $userId : 1;
         $email['smtpPort'] = $row["smtp_port"];
         $email['encryption'] = $row["encryption"];
         $email['smtpUsername'] = $row["smtp_username"];
@@ -462,7 +463,8 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
             if ($emailNotificationsEnabled) {
                 // Re-validate at send time: a save-time check alone is bypassable via
                 // DNS rebinding between when the host was saved and when the cron fires.
-                if (!validate_smtp_host($email['smtpAddress'], (int) $email['smtpPort'], $db)) {
+                $smtpHost = validate_smtp_host($email['smtpAddress'], (int) $email['smtpPort'], $db, $email['smtpOwner'] ?? $userId);
+                if (!$smtpHost) {
                     echo "SSRF attempt detected for SMTP host. Email notifications not sent.<br />";
                 } else {
 
@@ -487,7 +489,8 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
                         $mail->isSMTP();
                         $mail->Timeout = 15;
 
-                        $mail->Host = $email['smtpAddress'];
+                        $mail->Host = $smtpHost;
+                        $mail->SMTPOptions = ['ssl' => ['peer_name' => rtrim($email['smtpAddress'], '.')]];
                         $mail->SMTPAuth = $smtpAuth;
 
                         if ($smtpAuth) {
@@ -513,7 +516,7 @@ while ($userToNotify = $usersToNotify->fetchArray(SQLITE3_ASSOC)) {
                         // A payer without an address is skipped, except the primary
                         // ones, who have always fallen back to the account's email.
                         if (empty($user['email']) && isset($notifyOtherPayers[$payerUserId]) && !isset($notify[$payerUserId])) {
-                            echo "No email set for " . ($user['name'] ?? $payerUserId) . ", skipped.<br />";
+                            echo "No email set for " . htmlspecialchars((string) ($user['name'] ?? $payerUserId), ENT_QUOTES, 'UTF-8', false) . ", skipped.<br />";
                             continue;
                         }
 
