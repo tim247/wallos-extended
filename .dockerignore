@@ -16,6 +16,10 @@ images/uploads/logos/*
 .claude/
 .tmp/
 docker/
+# Not used at runtime
+tests/
+dev/
+lxc/
 compose.yaml
 docker-compose.yaml
 screenshots/
